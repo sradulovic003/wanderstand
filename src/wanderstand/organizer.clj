@@ -11,3 +11,8 @@
 
 (defn reject-applicant [bazaar vendor-id]
   (remove-applicant bazaar vendor-id))
+
+(defn check-owner [user bazaar]
+  (if (= (:id user) (:organizer-id bazaar))
+    true
+    (throw (ex-info "User is not the organizer of this bazaar" {:type :forbidden-error}))))
