@@ -22,6 +22,7 @@
 (defn open-bazaar [bazaar-data]
   (valid-bazaar? bazaar-data)
   {:id (:id bazaar-data)
+   :organizer-id (:organizer-id bazaar-data)
    :name (:name bazaar-data)
    :city (:city bazaar-data)
    :date (:date bazaar-data)

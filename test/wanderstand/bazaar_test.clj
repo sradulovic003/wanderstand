@@ -4,10 +4,12 @@
             [wanderstand.organizer :refer [accept-applicant]]))
 
 (fact "Organizer can open a bazaar"
-      (let [result (open-bazaar {:name "Beograd Bazar"
+      (let [result (open-bazaar {:organizer-id 1
+                                 :name "Beograd Bazar"
                                  :city "Beograd"
                                  :date "2026-12-01"
                                  :max-vendors 10})]
+        (:organizer-id result) => 1
         (:name result) => "Beograd Bazar"
         (:city result) => "Beograd"
         (:date result) => "2026-12-01"
