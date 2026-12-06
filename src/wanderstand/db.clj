@@ -56,3 +56,10 @@
 (defn get-bazaars []
   (let [rows (jdbc/execute! db-spec ["SELECT * FROM bazaars"])]
     (map (fn [row] (add-applications (format-bazaar row))) rows)))
+
+(defn insert-bazaar! [bazaar]
+  (let [result (jdbc/execute-one! db-spec
+                                  ["INSERT INTO bazaars (organizer_id, name, city, date, max_vendors) VALUES (?, ?, ?, ?, ?)"
+                                   (:organizer-id bazaar) (:name bazaar) (:city bazaar) (:date bazaar) (:max-vendors bazaar)]
+                                  {:return-keys true})]
+    (find-bazaar (:GENERATED_KEY result))))
