@@ -63,3 +63,7 @@
                                    (:organizer-id bazaar) (:name bazaar) (:city bazaar) (:date bazaar) (:max-vendors bazaar)]
                                   {:return-keys true})]
     (find-bazaar (:GENERATED_KEY result))))
+
+(defn update-bazaar-status! [id status]
+  (jdbc/execute-one! db-spec ["UPDATE bazaars SET status = ? WHERE bazaar_id = ?" (name status) id])
+  (find-bazaar id))
