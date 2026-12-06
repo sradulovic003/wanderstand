@@ -25,3 +25,34 @@
     (if (nil? row)
       nil
       (format-user row))))
+
+(defn format-bazaar [row]
+  (let [bazaar (set/rename-keys row {:bazaars/bazaar_id :id
+                                     :bazaars/organizer_id :organizer-id
+                                     :bazaars/name :name
+                                     :bazaars/city :city
+                                     :bazaars/date :date
+                                     :bazaars/max_vendors :max-vendors
+                                     :bazaars/status :status})]
+    (assoc bazaar
+           :date (str (:date bazaar))
+           :status (keyword (:status bazaar)))))
+
+(defn get-vendor-ids [bazaar-id status]
+  (let [rows (jdbc/execute! db-spec ["SELECT vendor_id FROM applications WHERE bazaar_id = ? AND status = ?" bazaar-id status])]
+    (vec (map :applications/vendor_id rows))))
+
+(defn add-applications [bazaar]
+  (assoc bazaar
+         :applicants (get-vendor-ids (:id bazaar) "applied")
+         :accepted-vendors (get-vendor-ids (:id bazaar) "accepted")))
+
+(defn find-bazaar [id]
+  (let [row (jdbc/execute-one! db-spec ["SELECT * FROM bazaars WHERE bazaar_id = ?" id])]
+    (if (nil? row)
+      nil
+      (add-applications (format-bazaar row)))))
+
+(defn get-bazaars []
+  (let [rows (jdbc/execute! db-spec ["SELECT * FROM bazaars"])]
+    (map (fn [row] (add-applications (format-bazaar row))) rows)))
