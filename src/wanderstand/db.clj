@@ -67,3 +67,15 @@
 (defn update-bazaar-status! [id status]
   (jdbc/execute-one! db-spec ["UPDATE bazaars SET status = ? WHERE bazaar_id = ?" (name status) id])
   (find-bazaar id))
+
+(defn insert-application! [bazaar-id vendor-id]
+  (jdbc/execute-one! db-spec ["INSERT INTO applications (bazaar_id, vendor_id) VALUES (?, ?)" bazaar-id vendor-id])
+  (find-bazaar bazaar-id))
+
+(defn accept-application! [bazaar-id vendor-id]
+  (jdbc/execute-one! db-spec ["UPDATE applications SET status = 'accepted' WHERE bazaar_id = ? AND vendor_id = ?" bazaar-id vendor-id])
+  (find-bazaar bazaar-id))
+
+(defn delete-application! [bazaar-id vendor-id]
+  (jdbc/execute-one! db-spec ["DELETE FROM applications WHERE bazaar_id = ? AND vendor_id = ?" bazaar-id vendor-id])
+  (find-bazaar bazaar-id))
