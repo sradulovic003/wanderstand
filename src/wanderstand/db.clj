@@ -79,3 +79,33 @@
 (defn delete-application! [bazaar-id vendor-id]
   (jdbc/execute-one! db-spec ["DELETE FROM applications WHERE bazaar_id = ? AND vendor_id = ?" bazaar-id vendor-id])
   (find-bazaar bazaar-id))
+
+(defn format-stand [row]
+  (let [stand (set/rename-keys row {:stands/stand_id :id
+                                    :stands/vendor_id :vendor-id
+                                    :stands/address :address
+                                    :stands/city :city
+                                    :stands/category :category
+                                    :stands/from_time :from
+                                    :stands/to_time :to})]
+    (assoc stand
+           :category (keyword (:category stand))
+           :from (subs (str (:from stand)) 0 5)
+           :to (subs (str (:to stand)) 0 5))))
+
+(defn get-stands []
+  (let [rows (jdbc/execute! db-spec ["SELECT * FROM stands"])]
+    (map format-stand rows)))
+
+(defn find-stand [id]
+  (let [row (jdbc/execute-one! db-spec ["SELECT * FROM stands WHERE stand_id = ?" id])]
+    (if (nil? row)
+      nil
+      (format-stand row))))
+
+(defn insert-stand! [stand]
+  (let [result (jdbc/execute-one! db-spec
+                                  ["INSERT INTO stands (vendor_id, address, city, category, from_time, to_time) VALUES (?, ?, ?, ?, ?, ?)"
+                                   (:vendor-id stand) (:address stand) (:city stand) (name (:category stand)) (:from stand) (:to stand)]
+                                  {:return-keys true})]
+    (find-stand (:GENERATED_KEY result))))
