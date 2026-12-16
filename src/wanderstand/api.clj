@@ -33,9 +33,9 @@
 (defn open-bazaar-handler [request]
   (try
     (let [data (:body-params request)
-          organizer (db/find-user (:user-id data))]
-      (user/check-role organizer :organizer)
-      (let [new-bazaar (bazaar/open-bazaar (assoc data :organizer-id (:id organizer)))
+          current-user (db/find-user (:user-id data))]
+      (user/check-role current-user :organizer)
+      (let [new-bazaar (bazaar/open-bazaar (assoc data :organizer-id (:id current-user)))
             saved (db/insert-bazaar! new-bazaar)]
         {:status 201
          :body saved}))
@@ -60,6 +60,23 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn apply-handler [request]
+  (try
+    (let [id (parse-long (get-in request [:path-params :id]))
+          current-user (db/find-user (:user-id (:body-params request)))
+          old-bazaar (db/find-bazaar id)]
+      (user/check-role current-user :vendor)
+      (if (nil? old-bazaar)
+        {:status 404
+         :body {:message "Bazaar not found"}}
+        (do
+          (bazaar/apply-to-bazaar old-bazaar (:id current-user))
+          (let [saved (db/insert-application! id (:id current-user))]
+            {:status 201
+             :body saved}))))
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
 (defn get-bazaar-handler [request]
   (let [id (parse-long (get-in request [:path-params :id]))
         bazaar (db/find-bazaar id)]
@@ -77,7 +94,8 @@
        ["/bazaars" {:get get-bazaars-handler
                     :post open-bazaar-handler}]
        ["/bazaars/:id" {:get get-bazaar-handler}]
-       ["/bazaars/:id/close" {:put close-bazaar-handler}]]
+       ["/bazaars/:id/close" {:put close-bazaar-handler}]
+       ["/bazaars/:id/apply" {:post apply-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
