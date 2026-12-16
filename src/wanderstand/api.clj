@@ -6,7 +6,8 @@
             [wanderstand.db :as db]
             [wanderstand.user :as user]
             [wanderstand.bazaar :as bazaar]
-            [wanderstand.organizer :as organizer]))
+            [wanderstand.organizer :as organizer]
+            [wanderstand.visitor :as visitor]))
 
 (defn error-response [e]
   (let [type (:type (ex-data e))
@@ -125,6 +126,22 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn get-stands-handler [request]
+  (try
+    (let [city (get (:query-params request) "city")
+          category (get (:query-params request) "category")
+          all-stands (db/get-stands)
+          by-city (if (not (seq city))
+                    all-stands
+                    (visitor/search-stands all-stands city))
+          by-category (if (not (seq category))
+                        by-city
+                        (visitor/search-stands-by-category by-city (keyword category)))]
+      {:status 200
+       :body by-category})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
 (def app
   (ring/ring-handler
     (ring/router
@@ -137,6 +154,7 @@
        ["/bazaars/:id/apply" {:post apply-handler}]
        ["/bazaars/:id/accept" {:put accept-handler}]
        ["/bazaars/:id/reject" {:put reject-handler}]
+       ["/stands" {:get get-stands-handler}]
        ["/stands/:id" {:get get-stand-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
