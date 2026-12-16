@@ -24,6 +24,12 @@
       (throw (ex-info "Bazaar not found" {:type :not-found-error}))
       bazaar)))
 
+(defn find-stand-or-error [id]
+  (let [stand (db/find-stand id)]
+    (if (nil? stand)
+      (throw (ex-info "Stand not found" {:type :not-found-error}))
+      stand)))
+
 (defn home-handler [request]
   {:status 200
    :body {:message "Welcome to Wanderstand!"}})
@@ -111,6 +117,14 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn get-stand-handler [request]
+  (try
+    (let [id (parse-long (get-in request [:path-params :id]))]
+      {:status 200
+       :body (find-stand-or-error id)})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
 (def app
   (ring/ring-handler
     (ring/router
@@ -122,7 +136,8 @@
        ["/bazaars/:id/close" {:put close-bazaar-handler}]
        ["/bazaars/:id/apply" {:post apply-handler}]
        ["/bazaars/:id/accept" {:put accept-handler}]
-       ["/bazaars/:id/reject" {:put reject-handler}]]
+       ["/bazaars/:id/reject" {:put reject-handler}]
+       ["/stands/:id" {:get get-stand-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
