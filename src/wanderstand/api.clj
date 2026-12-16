@@ -88,6 +88,21 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn reject-handler [request]
+  (try
+    (let [id (parse-long (get-in request [:path-params :id]))
+          data (:body-params request)
+          current-user (db/find-user (:user-id data))
+          vendor-id (:vendor-id data)]
+      (user/check-role current-user :organizer)
+      (let [old-bazaar (find-bazaar-or-error id)]
+        (organizer/check-owner current-user old-bazaar)
+        (organizer/reject-applicant old-bazaar vendor-id)
+        {:status 200
+         :body (db/delete-application! id vendor-id)}))
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
 (defn get-bazaar-handler [request]
   (try
     (let [id (parse-long (get-in request [:path-params :id]))]
@@ -106,7 +121,8 @@
        ["/bazaars/:id" {:get get-bazaar-handler}]
        ["/bazaars/:id/close" {:put close-bazaar-handler}]
        ["/bazaars/:id/apply" {:post apply-handler}]
-       ["/bazaars/:id/accept" {:put accept-handler}]]
+       ["/bazaars/:id/accept" {:put accept-handler}]
+       ["/bazaars/:id/reject" {:put reject-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
