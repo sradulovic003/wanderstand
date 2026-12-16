@@ -18,6 +18,12 @@
       (= type :invalid-operation-error) {:status 409 :body {:message message}}
       :else {:status 500 :body {:message "Something went wrong"}})))
 
+(defn find-bazaar-or-error [id]
+  (let [bazaar (db/find-bazaar id)]
+    (if (nil? bazaar)
+      (throw (ex-info "Bazaar not found" {:type :not-found-error}))
+      bazaar)))
+
 (defn home-handler [request]
   {:status 200
    :body {:message "Welcome to Wanderstand!"}})
@@ -45,46 +51,35 @@
 (defn close-bazaar-handler [request]
   (try
     (let [id (parse-long (get-in request [:path-params :id]))
-          current-user (db/find-user (:user-id (:body-params request)))
-          old-bazaar (db/find-bazaar id)]
+          current-user (db/find-user (:user-id (:body-params request)))]
       (user/check-role current-user :organizer)
-      (if (nil? old-bazaar)
-        {:status 404
-         :body {:message "Bazaar not found"}}
-        (do
-          (organizer/check-owner current-user old-bazaar)
-          (let [closed (bazaar/close-bazaar old-bazaar)
-                saved (db/update-bazaar-status! (:id closed) (:status closed))]
-            {:status 200
-             :body saved}))))
+      (let [old-bazaar (find-bazaar-or-error id)]
+        (organizer/check-owner current-user old-bazaar)
+        (let [closed (bazaar/close-bazaar old-bazaar)]
+          {:status 200
+           :body (db/update-bazaar-status! (:id closed) (:status closed))})))
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
 (defn apply-handler [request]
   (try
     (let [id (parse-long (get-in request [:path-params :id]))
-          current-user (db/find-user (:user-id (:body-params request)))
-          old-bazaar (db/find-bazaar id)]
+          current-user (db/find-user (:user-id (:body-params request)))]
       (user/check-role current-user :vendor)
-      (if (nil? old-bazaar)
-        {:status 404
-         :body {:message "Bazaar not found"}}
-        (do
-          (bazaar/apply-to-bazaar old-bazaar (:id current-user))
-          (let [saved (db/insert-application! id (:id current-user))]
-            {:status 201
-             :body saved}))))
+      (let [old-bazaar (find-bazaar-or-error id)]
+        (bazaar/apply-to-bazaar old-bazaar (:id current-user))
+        {:status 201
+         :body (db/insert-application! id (:id current-user))}))
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
 (defn get-bazaar-handler [request]
-  (let [id (parse-long (get-in request [:path-params :id]))
-        bazaar (db/find-bazaar id)]
-    (if (nil? bazaar)
-      {:status 404
-       :body {:message "Bazaar not found"}}
+  (try
+    (let [id (parse-long (get-in request [:path-params :id]))]
       {:status 200
-       :body bazaar})))
+       :body (find-bazaar-or-error id)})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
 
 (def app
   (ring/ring-handler
