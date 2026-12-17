@@ -71,3 +71,11 @@
       (provided
         (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}))
 
+(fact "Organizer can accept an applicant"
+      (accept-handler {:path-params {:id "2"}
+                       :body-params {:user-id 1 :vendor-id 3}}) => (contains {:status 200})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}
+        (db/find-bazaar 2) => {:id 2 :organizer-id 1 :status :open :max-vendors 5
+                               :applicants [3] :accepted-vendors []}
+        (db/accept-application! 2 3) => {:id 2 :applicants [] :accepted-vendors [3]}))
