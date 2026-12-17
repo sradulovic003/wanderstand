@@ -41,3 +41,18 @@
       (provided
         (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}))
 
+(fact "Organizer can close own bazaar"
+      (close-bazaar-handler {:path-params {:id "5"}
+                             :body-params {:user-id 1}}) => (contains {:status 200})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}
+        (db/find-bazaar 5) => {:id 5 :organizer-id 1 :status :open}
+        (db/update-bazaar-status! 5 :closed) => {:id 5 :organizer-id 1 :status :closed}))
+
+(fact "Organizer cannot close other organizer's bazaar"
+      (close-bazaar-handler {:path-params {:id "5"}
+                             :body-params {:user-id 2}}) => (contains {:status 403})
+      (provided
+        (db/find-user 2) => {:id 2 :username "Jelena" :role :organizer}
+        (db/find-bazaar 5) => {:id 5 :organizer-id 1 :status :open}))
+
