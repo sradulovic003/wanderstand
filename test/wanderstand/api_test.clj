@@ -79,3 +79,11 @@
         (db/find-bazaar 2) => {:id 2 :organizer-id 1 :status :open :max-vendors 5
                                :applicants [3] :accepted-vendors []}
         (db/accept-application! 2 3) => {:id 2 :applicants [] :accepted-vendors [3]}))
+
+(fact "Stands can be filtered by city"
+      (get-stands-handler {:query-params {"city" "Beograd"}})
+      => {:status 200
+          :body [{:id 1 :city "Beograd" :category :jewelry}]}
+      (provided
+        (db/get-stands) => [{:id 1 :city "Beograd" :category :jewelry}
+                            {:id 5 :city "Novi Sad" :category :ceramics}]))
