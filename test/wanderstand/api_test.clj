@@ -87,3 +87,24 @@
       (provided
         (db/get-stands) => [{:id 1 :city "Beograd" :category :jewelry}
                             {:id 5 :city "Novi Sad" :category :ceramics}]))
+
+(fact "Vendor can add a stand"
+      (post-stand-handler {:body-params {:user-id 3
+                                         :address "Cara Lazara 4"
+                                         :city "Novi Sad"
+                                         :category "jewelry"
+                                         :from "11:00"
+                                         :to "19:00"}}) => (contains {:status 201})
+      (provided
+        (db/find-user 3) => {:id 3 :username "Ana" :role :vendor}
+        (db/insert-stand! anything) => {:id 10 :vendor-id 3 :address "Cara Lazara 4"}))
+
+(fact "Organizer cannot add a stand"
+      (post-stand-handler {:body-params {:user-id 1
+                                         :address "Cara Lazara 4"
+                                         :city "Novi Sad"
+                                         :category "jewelry"
+                                         :from "11:00"
+                                         :to "19:00"}}) => (contains {:status 403})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}))
