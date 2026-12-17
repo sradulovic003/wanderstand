@@ -12,3 +12,32 @@
       (get-bazaar-handler {:path-params {:id "99"}}) => (contains {:status 404})
       (provided
         (db/find-bazaar 99) => nil))
+
+(fact "Organizer can open a bazaar"
+      (open-bazaar-handler {:body-params {:user-id 1
+                                          :name "Test bazar"
+                                          :city "Beograd"
+                                          :date "2027-01-10"
+                                          :max-vendors 5}}) => (contains {:status 201})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}
+        (db/insert-bazaar! anything) => {:id 10 :name "Test bazar"}))
+
+(fact "Vendor cannot open a bazaar"
+      (open-bazaar-handler {:body-params {:user-id 3
+                                          :name "Test bazar"
+                                          :city "Beograd"
+                                          :date "2027-01-10"
+                                          :max-vendors 5}}) => (contains {:status 403})
+      (provided
+        (db/find-user 3) => {:id 3 :username "Ana" :role :vendor}))
+
+(fact "Bazaar without name returns 400"
+      (open-bazaar-handler {:body-params {:user-id 1
+                                          :name ""
+                                          :city "Beograd"
+                                          :date "2027-01-10"
+                                          :max-vendors 5}}) => (contains {:status 400})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}))
+
