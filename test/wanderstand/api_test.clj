@@ -56,3 +56,18 @@
         (db/find-user 2) => {:id 2 :username "Jelena" :role :organizer}
         (db/find-bazaar 5) => {:id 5 :organizer-id 1 :status :open}))
 
+(fact "Vendor can apply to a bazaar"
+      (apply-handler {:path-params {:id "2"}
+                      :body-params {:user-id 3}}) => (contains {:status 201})
+      (provided
+        (db/find-user 3) => {:id 3 :username "Ana" :role :vendor}
+        (db/find-bazaar 2) => {:id 2 :organizer-id 1 :status :open :max-vendors 5
+                               :applicants [] :accepted-vendors []}
+        (db/insert-application! 2 3) => {:id 2 :applicants [3] :accepted-vendors []}))
+
+(fact "Organizer cannot apply to a bazaar"
+      (apply-handler {:path-params {:id "2"}
+                      :body-params {:user-id 1}}) => (contains {:status 403})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}))
+
