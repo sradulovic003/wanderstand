@@ -1,0 +1,32 @@
+(ns wanderstand.recommendation-test
+  (:require [clojure.test :refer :all]
+            [wanderstand.recommendation :refer :all]))
+
+(def test-stands
+  [{:id 1 :city "Beograd" :category :jewelry}
+   {:id 2 :city "Beograd" :category :jewelry}
+   {:id 3 :city "Beograd" :category :food}
+   {:id 4 :city "Beograd" :category :ceramics}
+   {:id 6 :city "Novi Sad" :category :art}
+   {:id 9 :city "Beograd" :category :art}
+   {:id 10 :city "Beograd" :category :food}])
+
+(def test-ratings
+  [{:visitor-id 7 :stand-id 1 :rating 5}
+   {:visitor-id 7 :stand-id 3 :rating 4}
+   {:visitor-id 7 :stand-id 4 :rating 2}
+   {:visitor-id 8 :stand-id 1 :rating 5}
+   {:visitor-id 8 :stand-id 3 :rating 3}
+   {:visitor-id 8 :stand-id 4 :rating 4}
+   {:visitor-id 8 :stand-id 2 :rating 5}
+   {:visitor-id 8 :stand-id 10 :rating 4}
+   {:visitor-id 8 :stand-id 9 :rating 2}
+   {:visitor-id 8 :stand-id 6 :rating 5}])
+
+(fact "Visitor gets stands from own city that are predicted as good, best first"
+      (let [result (recommend test-ratings test-stands 7 "Beograd")]
+        (map (fn [s] (:id s)) result) => [2 10]
+        (:predicted-rating (first result)) => 5.0))
+
+(fact "Visitor without similar visitors gets no recommendations"
+      (recommend [{:visitor-id 7 :stand-id 1 :rating 5}] test-stands 7 "Beograd") => [])
