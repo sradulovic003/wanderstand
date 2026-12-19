@@ -59,6 +59,23 @@ CREATE TABLE stands (
   FOREIGN KEY (vendor_id) REFERENCES vendors(user_id)
 );
 
+CREATE TABLE visitor_categories (
+  visitor_id INT NOT NULL,
+  category VARCHAR(30) NOT NULL,
+  PRIMARY KEY (visitor_id, category),
+  FOREIGN KEY (visitor_id) REFERENCES visitors(user_id)
+);
+
+CREATE TABLE ratings (
+  visitor_id INT NOT NULL,
+  stand_id INT NOT NULL,
+  rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  rated_at DATETIME NOT NULL,
+  PRIMARY KEY (visitor_id, stand_id),
+  FOREIGN KEY (visitor_id) REFERENCES visitors(user_id),
+  FOREIGN KEY (stand_id) REFERENCES stands(stand_id)
+);
+
 INSERT INTO users (username, role) VALUES
 ('Marko', 'organizer'),
 ('Jelena', 'organizer'),
@@ -107,4 +124,37 @@ INSERT INTO stands (vendor_id, address, city, category, from_time, to_time) VALU
 (5, 'Zmaj Jovina 3', 'Novi Sad', 'ceramics', '10:00', '17:00'),
 (5, 'Dunavska 8', 'Novi Sad', 'art', '11:00', '19:00'),
 (6, 'Trg slobode 2', 'Novi Sad', 'food', '09:00', '21:00'),
-(6, 'Bulevar oslobodjenja 20', 'Novi Sad', 'clothes', '10:00', '18:00');
+(6, 'Bulevar oslobodjenja 20', 'Novi Sad', 'clothes', '10:00', '18:00'),
+(5, 'Cara Dusana 7', 'Beograd', 'art', '10:00', '15:00');
+
+INSERT INTO visitor_categories (visitor_id, category) VALUES
+(7, 'jewelry'),
+(7, 'food'),
+(8, 'jewelry'),
+(8, 'ceramics'),
+(9, 'art'),
+(9, 'ceramics'),
+(10, 'ceramics'),
+(10, 'food');
+
+INSERT INTO ratings (visitor_id, stand_id, rating, rated_at) VALUES
+(7, 1, 5, '2026-11-01 10:00:00'),
+(7, 3, 4, '2026-11-02 12:00:00'),
+(7, 4, 2, '2026-11-03 11:00:00'),
+(7, 7, 4, '2026-11-10 13:00:00'),
+(7, 5, 2, '2026-11-12 14:00:00'),
+(8, 1, 5, '2026-11-01 15:00:00'),
+(8, 2, 5, '2026-11-04 16:00:00'),
+(8, 3, 3, '2026-11-05 10:00:00'),
+(8, 4, 4, '2026-11-06 11:00:00'),
+(8, 9, 4, '2026-11-08 12:00:00'),
+(9, 5, 4, '2026-11-02 10:00:00'),
+(9, 6, 5, '2026-11-03 12:00:00'),
+(9, 7, 3, '2026-11-04 13:00:00'),
+(9, 8, 2, '2026-11-05 14:00:00'),
+(9, 4, 4, '2026-11-09 15:00:00'),
+(10, 1, 2, '2026-11-01 11:00:00'),
+(10, 3, 4, '2026-11-03 12:00:00'),
+(10, 4, 5, '2026-11-04 13:00:00'),
+(10, 7, 5, '2026-11-07 14:00:00'),
+(10, 5, 4, '2026-11-11 15:00:00');
