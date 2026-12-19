@@ -24,3 +24,18 @@
       nil
       (let [average-difference (/ (reduce + differences) (count differences))]
         (double (/ 1 (+ 1 average-difference)))))))
+
+(defn predict-rating [ratings visitor-id stand-id]
+  (let [stand-ratings (filter (fn [r] (and (= (:stand-id r) stand-id)
+                                           (not= (:visitor-id r) visitor-id)))
+                              ratings)
+        weighted (map (fn [r]
+                        {:similarity (similarity ratings visitor-id (:visitor-id r))
+                         :rating (:rating r)})
+                      stand-ratings)
+        known (filter (fn [w] (not (nil? (:similarity w)))) weighted)
+        weight-sum (reduce + (map (fn [w] (:similarity w)) known))
+        score-sum (reduce + (map (fn [w] (* (:similarity w) (:rating w))) known))]
+    (if (empty? known)
+      nil
+      (/ score-sum weight-sum))))
