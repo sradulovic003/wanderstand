@@ -127,3 +127,13 @@
 (defn get-favorite-categories [visitor-id]
   (let [rows (jdbc/execute! db-spec ["SELECT category FROM visitor_categories WHERE visitor_id = ?" visitor-id])]
     (vec (map (fn [row] (keyword (:visitor_categories/category row))) rows))))
+
+(defn find-rating [visitor-id stand-id]
+  (let [row (jdbc/execute-one! db-spec ["SELECT ratings.visitor_id, ratings.stand_id, ratings.rating, ratings.rated_at, stands.category FROM ratings JOIN stands ON ratings.stand_id = stands.stand_id WHERE ratings.visitor_id = ? AND ratings.stand_id = ?" visitor-id stand-id])]
+    (if (nil? row)
+      nil
+      (format-rating row))))
+
+(defn save-rating! [visitor-id stand-id rating]
+  (jdbc/execute-one! db-spec ["INSERT INTO ratings (visitor_id, stand_id, rating, rated_at) VALUES (?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE rating = ?, rated_at = NOW()" visitor-id stand-id rating rating])
+  (find-rating visitor-id stand-id))

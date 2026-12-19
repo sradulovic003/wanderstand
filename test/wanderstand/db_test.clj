@@ -99,3 +99,11 @@
 (fact "Favorite categories of a visitor can be read"
       (sort (get-favorite-categories 7)) => [:food :jewelry]
       (get-favorite-categories 1) => [])
+
+(fact "Visitor can rate a stand and change the rating"
+      (let [first-save (save-rating! 8 7 2)
+            second-save (save-rating! 8 7 4)]
+        (:rating first-save) => 2
+        (:category first-save) => :food
+        (:rating second-save) => 4
+        (:rating (find-rating 8 7)) => 4))
