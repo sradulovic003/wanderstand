@@ -8,6 +8,20 @@
   (and (not (nil? (:predicted-rating stand)))
        (>= (:predicted-rating stand) min-predicted-rating)))
 
+(defn best-reason [ratings visitor-id stand-id]
+  (let [stand-ratings (filter (fn [r] (and (= (:stand-id r) stand-id)
+                                           (not= (:visitor-id r) visitor-id)))
+                              ratings)
+        reasons (map (fn [r]
+                       {:visitor-id (:visitor-id r)
+                        :similarity (similarity/similarity ratings visitor-id (:visitor-id r))
+                        :rating (:rating r)})
+                     stand-ratings)
+        known (filter (fn [r] (not (nil? (:similarity r)))) reasons)]
+    (if (empty? known)
+      nil
+      (first (sort-by (fn [r] (:similarity r)) > known)))))
+
 (defn recommend [ratings stands visitor-id city]
   (let [city-stands (filter (fn [s] (= (:city s) city)) stands)
         not-rated (filter (fn [s] (nil? (similarity/rating-of ratings visitor-id (:id s)))) city-stands)
@@ -15,5 +29,6 @@
                                (assoc s :predicted-rating (similarity/predict-rating ratings visitor-id (:id s))))
                              not-rated)
         good (filter good-prediction? with-prediction)
-        sorted (sort-by (fn [s] (:predicted-rating s)) > good)]
-    (take max-recommendations sorted)))
+        sorted (sort-by (fn [s] (:predicted-rating s)) > good)
+        top (take max-recommendations sorted)]
+    (map (fn [s] (assoc s :reason (best-reason ratings visitor-id (:id s)))) top)))
