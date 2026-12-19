@@ -122,3 +122,24 @@
         (db/find-bazaar 2) => {:id 2 :organizer-id 1 :status :open :max-vendors 5
                                :applicants [3] :accepted-vendors []}
         (db/delete-application! 2 3) => {:id 2 :applicants [] :accepted-vendors []}))
+
+(fact "Visitor can rate a stand"
+      (rate-stand-handler {:path-params {:id "2"}
+                           :body-params {:user-id 7 :rating 5}}) => (contains {:status 200})
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}
+        (db/find-stand 2) => {:id 2 :category :jewelry}
+        (db/save-rating! 7 2 5) => {:visitor-id 7 :stand-id 2 :rating 5}))
+
+(fact "Vendor cannot rate a stand"
+      (rate-stand-handler {:path-params {:id "2"}
+                           :body-params {:user-id 3 :rating 5}}) => (contains {:status 403})
+      (provided
+        (db/find-user 3) => {:id 3 :username "Ana" :role :vendor}))
+
+(fact "Rating out of range returns 400"
+      (rate-stand-handler {:path-params {:id "2"}
+                           :body-params {:user-id 7 :rating 7}}) => (contains {:status 400})
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}
+        (db/find-stand 2) => {:id 2 :category :jewelry}))
