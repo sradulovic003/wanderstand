@@ -23,3 +23,34 @@
       (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
                      {:visitor-id 9 :stand-id 6 :rating 5}]]
         (common-stands ratings 7 9) => []))
+
+(fact "Rating of a visitor for a stand can be found"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 8 :stand-id 1 :rating 3}]]
+        (rating-of ratings 7 1) => 5
+        (rating-of ratings 8 1) => 3
+        (rating-of ratings 7 2) => nil))
+
+(fact "Visitors with average difference 1 have similarity 0.5"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 7 :stand-id 3 :rating 4}
+                     {:visitor-id 7 :stand-id 4 :rating 2}
+                     {:visitor-id 8 :stand-id 1 :rating 5}
+                     {:visitor-id 8 :stand-id 3 :rating 3}
+                     {:visitor-id 8 :stand-id 4 :rating 4}]]
+        (similarity ratings 7 8) => 0.5))
+
+(fact "Visitors with the same ratings have similarity 1"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 8 :stand-id 1 :rating 5}]]
+        (similarity ratings 7 8) => 1.0))
+
+(fact "Visitors with opposite ratings have small similarity"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 10 :stand-id 1 :rating 1}]]
+        (similarity ratings 7 10) => 0.2))
+
+(fact "Visitors without common stands have no similarity"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 9 :stand-id 6 :rating 5}]]
+        (similarity ratings 7 9) => nil))
