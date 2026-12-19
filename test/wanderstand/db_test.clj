@@ -95,3 +95,7 @@
         (:stand-id first-rating) => 1
         (:rating first-rating) => 5
         (:category first-rating) => :jewelry))
+
+(fact "Favorite categories of a visitor can be read"
+      (sort (get-favorite-categories 7)) => [:food :jewelry]
+      (get-favorite-categories 1) => [])

@@ -123,3 +123,7 @@
 (defn get-ratings []
   (let [rows (jdbc/execute! db-spec ["SELECT ratings.visitor_id, ratings.stand_id, ratings.rating, ratings.rated_at, stands.category FROM ratings JOIN stands ON ratings.stand_id = stands.stand_id ORDER BY ratings.rated_at"])]
     (map format-rating rows)))
+
+(defn get-favorite-categories [visitor-id]
+  (let [rows (jdbc/execute! db-spec ["SELECT category FROM visitor_categories WHERE visitor_id = ?" visitor-id])]
+    (vec (map (fn [row] (keyword (:visitor_categories/category row))) rows))))
