@@ -110,3 +110,8 @@
 
 (fact "Missing rating returns nil"
       (find-rating 7 2) => nil)
+
+(fact "Visitor city is read from database"
+      (find-visitor-city 7) => "Beograd"
+      (find-visitor-city 9) => "Novi Sad"
+      (find-visitor-city 1) => nil)

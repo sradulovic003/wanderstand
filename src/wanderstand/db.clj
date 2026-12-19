@@ -137,3 +137,7 @@
 (defn save-rating! [visitor-id stand-id rating]
   (jdbc/execute-one! db-spec ["INSERT INTO ratings (visitor_id, stand_id, rating, rated_at) VALUES (?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE rating = ?, rated_at = NOW()" visitor-id stand-id rating rating])
   (find-rating visitor-id stand-id))
+
+(defn find-visitor-city [visitor-id]
+  (let [row (jdbc/execute-one! db-spec ["SELECT city FROM visitors WHERE user_id = ?" visitor-id])]
+    (:visitors/city row)))
