@@ -54,3 +54,24 @@
       (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
                      {:visitor-id 9 :stand-id 6 :rating 5}]]
         (similarity ratings 7 9) => nil))
+
+(fact "Rating is predicted from similar visitors"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 7 :stand-id 3 :rating 4}
+                     {:visitor-id 7 :stand-id 4 :rating 2}
+                     {:visitor-id 8 :stand-id 1 :rating 5}
+                     {:visitor-id 8 :stand-id 3 :rating 3}
+                     {:visitor-id 8 :stand-id 4 :rating 4}
+                     {:visitor-id 8 :stand-id 2 :rating 5}
+                     {:visitor-id 10 :stand-id 1 :rating 1}
+                     {:visitor-id 10 :stand-id 2 :rating 1}]]
+        (predict-rating ratings 7 2) => (roughly 3.857 0.01)))
+
+(fact "Prediction is nil when nobody similar rated the stand"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}
+                     {:visitor-id 9 :stand-id 6 :rating 5}]]
+        (predict-rating ratings 7 6) => nil))
+
+(fact "Prediction is nil when nobody else rated the stand"
+      (let [ratings [{:visitor-id 7 :stand-id 1 :rating 5}]]
+        (predict-rating ratings 7 2) => nil))
