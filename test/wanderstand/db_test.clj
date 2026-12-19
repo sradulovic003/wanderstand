@@ -107,3 +107,6 @@
         (:category first-save) => :food
         (:rating second-save) => 4
         (:rating (find-rating 8 7)) => 4))
+
+(fact "Missing rating returns nil"
+      (find-rating 7 2) => nil)
