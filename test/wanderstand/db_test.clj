@@ -87,3 +87,11 @@
         (:address first-stand) => "Knez Mihailova 15"
         (:category first-stand) => :jewelry
         (:from first-stand) => "09:00"))
+
+(fact "Ratings are read with stand category, oldest first"
+      (let [ratings (get-ratings)
+            first-rating (first ratings)]
+        (:visitor-id first-rating) => 7
+        (:stand-id first-rating) => 1
+        (:rating first-rating) => 5
+        (:category first-rating) => :jewelry))
