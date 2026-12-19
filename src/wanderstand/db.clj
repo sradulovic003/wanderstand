@@ -109,3 +109,17 @@
                                    (:vendor-id stand) (:address stand) (:city stand) (name (:category stand)) (:from stand) (:to stand)]
                                   {:return-keys true})]
     (find-stand (:GENERATED_KEY result))))
+
+(defn format-rating [row]
+  (let [rating (set/rename-keys row {:ratings/visitor_id :visitor-id
+                                     :ratings/stand_id :stand-id
+                                     :ratings/rating :rating
+                                     :ratings/rated_at :rated-at
+                                     :stands/category :category})]
+    (assoc rating
+           :category (keyword (:category rating))
+           :rated-at (str (:rated-at rating)))))
+
+(defn get-ratings []
+  (let [rows (jdbc/execute! db-spec ["SELECT ratings.visitor_id, ratings.stand_id, ratings.rating, ratings.rated_at, stands.category FROM ratings JOIN stands ON ratings.stand_id = stands.stand_id ORDER BY ratings.rated_at"])]
+    (map format-rating rows)))
