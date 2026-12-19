@@ -8,7 +8,8 @@
             [wanderstand.bazaar :as bazaar]
             [wanderstand.organizer :as organizer]
             [wanderstand.visitor :as visitor]
-            [wanderstand.vendor :as vendor]))
+            [wanderstand.vendor :as vendor]
+            [wanderstand.rating :as rating]))
 
 (defn error-response [e]
   (let [type (:type (ex-data e))
@@ -156,6 +157,20 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn rate-stand-handler [request]
+  (try
+    (let [stand-id (parse-long (get-in request [:path-params :id]))
+          data (:body-params request)
+          current-user (db/find-user (:user-id data))
+          value (:rating data)]
+      (user/check-role current-user :visitor)
+      (find-stand-or-error stand-id)
+      (rating/valid-rating? value)
+      {:status 200
+       :body (db/save-rating! (:id current-user) stand-id value)})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
 (def app
   (ring/ring-handler
     (ring/router
@@ -170,7 +185,8 @@
        ["/bazaars/:id/reject" {:put reject-handler}]
        ["/stands" {:get get-stands-handler
                    :post post-stand-handler}]
-       ["/stands/:id" {:get get-stand-handler}]]
+       ["/stands/:id" {:get get-stand-handler}]
+       ["/stands/:id/ratings" {:post rate-stand-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
