@@ -1,5 +1,5 @@
 (ns wanderstand.recommendation-test
-  (:require [clojure.test :refer :all]
+  (:require [midje.sweet :refer :all]
             [wanderstand.recommendation :refer :all]))
 
 (def test-stands
@@ -30,3 +30,14 @@
 
 (fact "Visitor without similar visitors gets no recommendations"
       (recommend [{:visitor-id 7 :stand-id 1 :rating 5}] test-stands 7 "Beograd") => [])
+
+(fact "Reason is the most similar visitor who rated the stand"
+      (let [ratings (conj test-ratings
+                          {:visitor-id 10 :stand-id 1 :rating 1}
+                          {:visitor-id 10 :stand-id 2 :rating 1})]
+        (best-reason ratings 7 2) => {:visitor-id 8 :similarity 0.5 :rating 5}))
+
+(fact "Every recommendation has a reason"
+      (let [result (recommend test-ratings test-stands 7 "Beograd")]
+        (:visitor-id (:reason (first result))) => 8))
+
