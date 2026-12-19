@@ -108,3 +108,17 @@
                                          :to "19:00"}}) => (contains {:status 403})
       (provided
         (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}))
+
+(fact "Get stand returns 404 when stand does not exist"
+      (get-stand-handler {:path-params {:id "99"}}) => (contains {:status 404})
+      (provided
+        (db/find-stand 99) => nil))
+
+(fact "Organizer can reject an applicant"
+      (reject-handler {:path-params {:id "2"}
+                       :body-params {:user-id 1 :vendor-id 3}}) => (contains {:status 200})
+      (provided
+        (db/find-user 1) => {:id 1 :username "Marko" :role :organizer}
+        (db/find-bazaar 2) => {:id 2 :organizer-id 1 :status :open :max-vendors 5
+                               :applicants [3] :accepted-vendors []}
+        (db/delete-application! 2 3) => {:id 2 :applicants [] :accepted-vendors []}))
