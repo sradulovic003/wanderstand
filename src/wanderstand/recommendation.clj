@@ -1,5 +1,6 @@
 (ns wanderstand.recommendation
-   (:require [wanderstand.similarity :as similarity]))
+   (:require [wanderstand.similarity :as similarity]
+             [wanderstand.rating :as rating]))
 
 (def min-predicted-rating 3.5)
 (def max-recommendations 5)
@@ -32,3 +33,24 @@
         sorted (sort-by (fn [s] (:predicted-rating s)) > good)
         top (take max-recommendations sorted)]
     (map (fn [s] (assoc s :reason (best-reason ratings visitor-id (:id s)))) top)))
+
+(defn best-by-average [ratings stands]
+  (let [with-average (map (fn [s] (assoc s :average-rating (rating/stand-average ratings (:id s))))
+                          stands)
+        good (filter (fn [s] (and (not (nil? (:average-rating s)))
+                                  (>= (:average-rating s) min-predicted-rating)))
+                     with-average)
+        sorted (sort-by (fn [s] (:average-rating s)) > good)]
+    (take max-recommendations sorted)))
+
+(defn recommend-by-favorites [ratings stands favorite-categories city]
+  (let [city-stands (filter (fn [s] (= (:city s) city)) stands)
+        favorite-stands (filter (fn [s] (some (fn [c] (= c (:category s))) favorite-categories))
+                                city-stands)
+        top (best-by-average ratings favorite-stands)]
+    (map (fn [s] (assoc s :reason {:favorite-category (:category s)})) top)))
+
+(defn recommend-top-rated [ratings stands city]
+  (let [city-stands (filter (fn [s] (= (:city s) city)) stands)
+        top (best-by-average ratings city-stands)]
+    (map (fn [s] (assoc s :reason {:top-rated true})) top)))
