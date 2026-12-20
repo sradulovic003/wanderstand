@@ -41,3 +41,15 @@
       (let [result (recommend test-ratings test-stands 7 "Beograd")]
         (:visitor-id (:reason (first result))) => 8))
 
+(fact "Visitor without ratings gets stands from favorite categories, best average first"
+      (let [result (recommend-by-favorites test-ratings test-stands [:food] "Beograd")]
+        (map (fn [s] (:id s)) result) => [10 3]
+        (:reason (first result)) => {:favorite-category :food}))
+
+(fact "Stands with low average are not recommended by favorites"
+      (recommend-by-favorites test-ratings test-stands [:ceramics] "Beograd") => [])
+
+(fact "New visitor gets the best rated stands in the city"
+      (let [result (recommend-top-rated test-ratings test-stands "Beograd")]
+        (map (fn [s] (:id s)) result) => [1 2 10 3]
+        (:reason (first result)) => {:top-rated true}))
