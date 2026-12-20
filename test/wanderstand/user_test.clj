@@ -12,3 +12,7 @@
 
 (fact "Missing user throws exception"
       (check-role nil :organizer) => (throws clojure.lang.ExceptionInfo "User not found"))
+
+(fact "User can access only own data"
+      (check-same-user {:id 7 :role :visitor} 7) => true
+      (check-same-user {:id 7 :role :visitor} 8) => (throws clojure.lang.ExceptionInfo "User can access only own data"))
