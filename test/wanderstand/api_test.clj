@@ -169,3 +169,28 @@
                                       :body-params {:user-id 3}}) => (contains {:status 403})
       (provided
         (db/find-user 3) => {:id 3 :username "Ana" :role :vendor}))
+
+(fact "Visitor gets recommendations with a reason sentence"
+      (:reason (first (:body (get-recommendations-handler {:path-params {:id "7"}
+                                                           :query-params {"user-id" "7"}}))))
+      => "Luka has similar taste and rated this stand 5"
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}
+        (db/get-ratings) => [{:visitor-id 7 :stand-id 1 :rating 5}
+                             {:visitor-id 8 :stand-id 1 :rating 5}
+                             {:visitor-id 8 :stand-id 2 :rating 5}]
+        (db/get-stands) => [{:id 1 :city "Beograd" :category :jewelry}
+                            {:id 2 :city "Beograd" :category :jewelry}]
+        (db/find-visitor-city 7) => "Beograd"
+        (db/get-favorite-categories 7) => []
+        (db/find-user 8) => {:id 8 :username "Luka" :role :visitor}))
+
+(fact "Visitor cannot see recommendations of another visitor"
+      (get-recommendations-handler {:path-params {:id "8"}
+                                    :query-params {"user-id" "7"}}) => (contains {:status 403})
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}))
+
+(fact "Recommendations without user id return 404"
+      (get-recommendations-handler {:path-params {:id "7"}
+                                    :query-params {}}) => (contains {:status 404}))
