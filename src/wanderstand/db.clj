@@ -141,3 +141,11 @@
 (defn find-visitor-city [visitor-id]
   (let [row (jdbc/execute-one! db-spec ["SELECT city FROM visitors WHERE user_id = ?" visitor-id])]
     (:visitors/city row)))
+
+(defn add-favorite-category! [visitor-id category]
+  (jdbc/execute-one! db-spec ["INSERT IGNORE INTO visitor_categories (visitor_id, category) VALUES (?, ?)" visitor-id (name category)])
+  (get-favorite-categories visitor-id))
+
+(defn remove-favorite-category! [visitor-id category]
+  (jdbc/execute-one! db-spec ["DELETE FROM visitor_categories WHERE visitor_id = ? AND category = ?" visitor-id (name category)])
+  (get-favorite-categories visitor-id))
