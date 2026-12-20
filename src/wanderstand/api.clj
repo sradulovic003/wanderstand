@@ -171,6 +171,30 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn add-favorite-category-handler [request]
+  (try
+    (let [visitor-id (parse-long (get-in request [:path-params :id]))
+          category (keyword (get-in request [:path-params :category]))
+          current-user (db/find-user (:user-id (:body-params request)))]
+      (user/check-role current-user :visitor)
+      (user/check-same-user current-user visitor-id)
+      {:status 200
+       :body (db/add-favorite-category! visitor-id category)})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
+(defn remove-favorite-category-handler [request]
+  (try
+    (let [visitor-id (parse-long (get-in request [:path-params :id]))
+          category (keyword (get-in request [:path-params :category]))
+          current-user (db/find-user (:user-id (:body-params request)))]
+      (user/check-role current-user :visitor)
+      (user/check-same-user current-user visitor-id)
+      {:status 200
+       :body (db/remove-favorite-category! visitor-id category)})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
 (def app
   (ring/ring-handler
     (ring/router
@@ -186,7 +210,9 @@
        ["/stands" {:get get-stands-handler
                    :post post-stand-handler}]
        ["/stands/:id" {:get get-stand-handler}]
-       ["/stands/:id/ratings" {:post rate-stand-handler}]]
+       ["/stands/:id/ratings" {:post rate-stand-handler}]
+       ["/visitors/:id/categories/:category" {:post add-favorite-category-handler
+                                              :delete remove-favorite-category-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
