@@ -143,3 +143,29 @@
       (provided
         (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}
         (db/find-stand 2) => {:id 2 :category :jewelry}))
+
+(fact "Visitor can add a favorite category"
+      (add-favorite-category-handler {:path-params {:id "7" :category "art"}
+                                      :body-params {:user-id 7}}) => (contains {:status 200})
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}
+        (db/add-favorite-category! 7 :art) => [:jewelry :food :art]))
+
+(fact "Visitor can remove a favorite category"
+      (remove-favorite-category-handler {:path-params {:id "7" :category "food"}
+                                         :body-params {:user-id 7}}) => (contains {:status 200})
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}
+        (db/remove-favorite-category! 7 :food) => [:jewelry]))
+
+(fact "Visitor cannot change favorite categories of another visitor"
+      (add-favorite-category-handler {:path-params {:id "8" :category "art"}
+                                      :body-params {:user-id 7}}) => (contains {:status 403})
+      (provided
+        (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}))
+
+(fact "Vendor cannot have favorite categories"
+      (add-favorite-category-handler {:path-params {:id "3" :category "art"}
+                                      :body-params {:user-id 3}}) => (contains {:status 403})
+      (provided
+        (db/find-user 3) => {:id 3 :username "Ana" :role :vendor}))
