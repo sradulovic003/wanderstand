@@ -54,3 +54,12 @@
   (let [city-stands (filter (fn [s] (= (:city s) city)) stands)
         top (best-by-average ratings city-stands)]
     (map (fn [s] (assoc s :reason {:top-rated true})) top)))
+
+(defn recommend-for-visitor [ratings stands visitor-id city favorite-categories]
+  (let [new-stands (filter (fn [s] (nil? (similarity/rating-of ratings visitor-id (:id s)))) stands)
+        by-similar (recommend ratings stands visitor-id city)
+        by-favorites (recommend-by-favorites ratings new-stands favorite-categories city)]
+    (cond
+      (seq by-similar) by-similar
+      (seq by-favorites) by-favorites
+      :else (recommend-top-rated ratings new-stands city))))

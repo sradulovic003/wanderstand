@@ -53,3 +53,18 @@
       (let [result (recommend-top-rated test-ratings test-stands "Beograd")]
         (map (fn [s] (:id s)) result) => [1 2 10 3]
         (:reason (first result)) => {:top-rated true}))
+
+(fact "Visitor with ratings gets recommendations by similar visitors"
+      (map (fn [s] (:id s)) (recommend-for-visitor test-ratings test-stands 7 "Beograd" [])) => [2 10]
+      (map (fn [s] (:id s)) (recommend-for-visitor test-ratings test-stands 7 "Beograd" [:food])) => [2 10])
+
+(fact "Visitor with only favorite categories gets recommendations by favorites"
+      (map (fn [s] (:id s)) (recommend-for-visitor test-ratings test-stands 11 "Beograd" [:food])) => [10 3])
+
+(fact "New visitor gets the best rated stands"
+      (map (fn [s] (:id s)) (recommend-for-visitor test-ratings test-stands 11 "Beograd" [])) => [1 2 10 3])
+
+(fact "Visitor without similar visitors gets recommendations by favorites"
+      (let [stands (conj test-stands {:id 11 :city "Beograd" :category :clothes})
+            ratings (conj test-ratings {:visitor-id 11 :stand-id 11 :rating 5})]
+        (map (fn [s] (:id s)) (recommend-for-visitor ratings stands 11 "Beograd" [:food])) => [10 3]))
