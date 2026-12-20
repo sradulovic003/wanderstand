@@ -115,3 +115,11 @@
       (find-visitor-city 7) => "Beograd"
       (find-visitor-city 9) => "Novi Sad"
       (find-visitor-city 1) => nil)
+
+(fact "Visitor can add and remove a favorite category"
+      (let [after-add (add-favorite-category! 10 :art)
+            after-second-add (add-favorite-category! 10 :art)
+            after-remove (remove-favorite-category! 10 :art)]
+        (sort after-add) => [:art :ceramics :food]
+        (sort after-second-add) => [:art :ceramics :food]
+        (sort after-remove) => [:ceramics :food]))
