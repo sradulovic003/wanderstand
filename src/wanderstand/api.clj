@@ -10,7 +10,8 @@
             [wanderstand.visitor :as visitor]
             [wanderstand.vendor :as vendor]
             [wanderstand.rating :as rating]
-            [wanderstand.recommendation :as recommendation]))
+            [wanderstand.recommendation :as recommendation]
+            [wanderstand.wander :as wander]))
 
 (defn error-response [e]
   (let [type (:type (ex-data e))
@@ -204,22 +205,28 @@
     (str "You like " (name (:favorite-category reason)))
     :else "One of the best rated stands in your city"))
 
+(defn find-query-user [request]
+  (let [user-id-text (get (:query-params request) "user-id")]
+    (if (nil? user-id-text)
+      nil
+      (db/find-user (parse-long user-id-text)))))
+
+(defn visitor-recommendations [visitor-id]
+  (let [ratings (db/get-ratings)
+        stands (db/get-stands)
+        city (db/find-visitor-city visitor-id)
+        favorite-categories (db/get-favorite-categories visitor-id)
+        recommendations (recommendation/recommend-for-visitor ratings stands visitor-id city favorite-categories)]
+    (map (fn [s] (assoc s :reason (reason-text (:reason s)))) recommendations)))
+
 (defn get-recommendations-handler [request]
   (try
     (let [visitor-id (parse-long (get-in request [:path-params :id]))
-          user-id-text (get (:query-params request) "user-id")
-          current-user (if (nil? user-id-text)
-                         nil
-                         (db/find-user (parse-long user-id-text)))]
+          current-user (find-query-user request)]
       (user/check-role current-user :visitor)
       (user/check-same-user current-user visitor-id)
-      (let [ratings (db/get-ratings)
-            stands (db/get-stands)
-            city (db/find-visitor-city visitor-id)
-            favorite-categories (db/get-favorite-categories visitor-id)
-            recommendations (recommendation/recommend-for-visitor ratings stands visitor-id city favorite-categories)]
         {:status 200
-         :body (map (fn [s] (assoc s :reason (reason-text (:reason s)))) recommendations)}))
+         :body (visitor-recommendations visitor-id)})
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
