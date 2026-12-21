@@ -13,3 +13,26 @@
 (defn open-during-visit? [stand start]
   (and (<= (time-to-minutes (:from stand)) start)
        (<= (+ start visit-minutes) (time-to-minutes (:to stand)))))
+
+(defn visit-times [from to]
+  (let [start (time-to-minutes from)
+        end (time-to-minutes to)]
+    (range start (+ (- end visit-minutes) 1) visit-minutes)))
+
+(defn in-plan? [plan stand]
+  (some (fn [visit] (= (:id (:stand visit)) (:id stand))) plan))
+
+(defn next-stand [stands plan start]
+  (let [not-visited (filter (fn [s] (not (in-plan? plan s))) stands)
+        open (filter (fn [s] (open-during-visit? s start)) not-visited)
+        sorted (sort-by (fn [s] (time-to-minutes (:to s))) open)]
+    (first sorted)))
+
+(defn plan-walk [stands from to]
+  (reduce (fn [plan start]
+            (let [stand (next-stand stands plan start)]
+              (if (nil? stand)
+                plan
+                (conj plan {:time (minutes-to-time start) :stand stand}))))
+          []
+          (visit-times from to)))
