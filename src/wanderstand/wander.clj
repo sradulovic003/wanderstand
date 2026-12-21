@@ -36,3 +36,9 @@
                 (conj plan {:time (minutes-to-time start) :stand stand}))))
           []
           (visit-times from to)))
+
+(defn valid-walk-times? [from to]
+  (cond
+    (or (nil? from) (nil? to)) (throw (ex-info "From and to are required" {:type :validation-error}))
+    (>= (time-to-minutes from) (time-to-minutes to)) (throw (ex-info "Walk must end after it starts" {:type :validation-error}))
+    :else true))

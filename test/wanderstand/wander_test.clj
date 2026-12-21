@@ -24,3 +24,8 @@
                     {:id 3 :from "10:30" :to "11:00"}]
             plan (plan-walk stands "10:00" "11:30")]
         (map (fn [visit] (:id (:stand visit))) plan) => [1 3]))
+
+(fact "Walk needs start and end, and must end after it starts"
+      (valid-walk-times? "10:00" "12:00") => true
+      (valid-walk-times? nil "12:00") => (throws clojure.lang.ExceptionInfo "From and to are required")
+      (valid-walk-times? "12:00" "10:00") => (throws clojure.lang.ExceptionInfo "Walk must end after it starts"))
