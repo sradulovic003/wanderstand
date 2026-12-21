@@ -225,8 +225,22 @@
           current-user (find-query-user request)]
       (user/check-role current-user :visitor)
       (user/check-same-user current-user visitor-id)
-        {:status 200
-         :body (visitor-recommendations visitor-id)})
+      {:status 200
+       :body (visitor-recommendations visitor-id)})
+    (catch clojure.lang.ExceptionInfo e
+      (error-response e))))
+
+(defn get-walk-handler [request]
+  (try
+    (let [visitor-id (parse-long (get-in request [:path-params :id]))
+          current-user (find-query-user request)
+          from (get (:query-params request) "from")
+          to (get (:query-params request) "to")]
+      (user/check-role current-user :visitor)
+      (user/check-same-user current-user visitor-id)
+      (wander/valid-walk-times? from to)
+      {:status 200
+       :body (wander/plan-walk (visitor-recommendations visitor-id) from to)})
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
@@ -248,7 +262,8 @@
        ["/stands/:id/ratings" {:post rate-stand-handler}]
        ["/visitors/:id/categories/:category" {:post add-favorite-category-handler
                                               :delete remove-favorite-category-handler}]
-       ["/visitors/:id/recommendations" {:get get-recommendations-handler}]]
+       ["/visitors/:id/recommendations" {:get get-recommendations-handler}]
+       ["/visitors/:id/walk" {:get get-walk-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
