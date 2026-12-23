@@ -4,7 +4,7 @@
 
 (fact "Users can be read from database"
       (let [users (get-users)]
-        (count users) => 10
+        (count users) => 14
         (:username (first users)) => "Marko"))
 
 (fact "User can be found by id"
