@@ -15,3 +15,15 @@
       nil
       {:ai-error (Math/abs (- ai-guess (:rating hidden)))
        :average-error (Math/abs (- average-guess (:rating hidden)))})))
+
+(defn mean [values]
+  (/ (reduce + values) (count values)))
+
+(defn evaluate [ratings]
+  (let [all-errors (map (fn [r] (rating-errors ratings r)) ratings)
+        errors (filter (fn [e] (not (nil? e))) all-errors)]
+    (if (empty? errors)
+      {:tested-ratings 0 :ai-error nil :average-error nil}
+      {:tested-ratings (count errors)
+       :ai-error (mean (map (fn [e] (:ai-error e)) errors))
+       :average-error (mean (map (fn [e] (:average-error e)) errors))})))
