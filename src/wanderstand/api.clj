@@ -11,7 +11,8 @@
             [wanderstand.vendor :as vendor]
             [wanderstand.rating :as rating]
             [wanderstand.recommendation :as recommendation]
-            [wanderstand.wander :as wander]))
+            [wanderstand.wander :as wander]
+            [wanderstand.evaluation :as evaluation]))
 
 (defn error-response [e]
   (let [type (:type (ex-data e))
@@ -244,6 +245,10 @@
     (catch clojure.lang.ExceptionInfo e
       (error-response e))))
 
+(defn get-evaluation-handler [request]
+  {:status 200
+   :body (evaluation/evaluate (db/get-ratings))})
+
 (def app
   (ring/ring-handler
     (ring/router
@@ -263,7 +268,8 @@
        ["/visitors/:id/categories/:category" {:post add-favorite-category-handler
                                               :delete remove-favorite-category-handler}]
        ["/visitors/:id/recommendations" {:get get-recommendations-handler}]
-       ["/visitors/:id/walk" {:get get-walk-handler}]]
+       ["/visitors/:id/walk" {:get get-walk-handler}]
+       ["/evaluation" {:get get-evaluation-handler}]]
       {:data {:muuntaja m/instance
               :middleware [parameters/parameters-middleware
                            muuntaja/format-middleware]}})))
