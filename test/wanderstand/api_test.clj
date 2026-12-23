@@ -215,3 +215,13 @@
                          :query-params {"user-id" "7" "to" "11:00"}}) => (contains {:status 400})
       (provided
         (db/find-user 7) => {:id 7 :username "Sara" :role :visitor}))
+
+(fact "Evaluation route returns accuracy of predictions"
+      (:body (get-evaluation-handler {}))
+      => {:tested-ratings 4 :ai-error 0.0 :average-error 0.75}
+      (provided
+        (db/get-ratings) => [{:visitor-id 7 :stand-id 1 :rating 5}
+                             {:visitor-id 8 :stand-id 1 :rating 5}
+                             {:visitor-id 7 :stand-id 2 :rating 4}
+                             {:visitor-id 8 :stand-id 2 :rating 4}
+                             {:visitor-id 9 :stand-id 2 :rating 1}]))
