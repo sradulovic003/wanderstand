@@ -15,3 +15,9 @@
 
 (fact "Rating that cannot be guessed is skipped"
       (rating-errors test-ratings {:visitor-id 9 :stand-id 2 :rating 1}) => nil)
+
+(fact "Evaluation compares average errors of AI and stand average"
+      (evaluate test-ratings) => {:tested-ratings 4 :ai-error 0.0 :average-error 0.75})
+
+(fact "Evaluation without ratings has nothing to test"
+      (evaluate []) => {:tested-ratings 0 :ai-error nil :average-error nil})
