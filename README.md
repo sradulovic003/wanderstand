@@ -1,7 +1,6 @@
 # Wanderstand
 
 ## About the project
-
 I got the idea for this project when I was looking for a birthday present for my friend. I remembered a stand with handmade jewelry that I saw before in the city, but I couldn't find its current location and working hours. Then I thought how useful it would be to have an application with all the information about these stands in one place.
 
 Wanderstand is an application developed in the Clojure programming language. The main idea of ​​the project is to make it easier for visitors to find smaller stands that often change location and are generally not available on platforms like Google Maps. Information about the location, working hours and the offer of the stands is most often published by the vendors on their social networks, which is why visitors have to search through different profiles in order to find the necessary information.
@@ -51,6 +50,13 @@ In addition to stand recommendations, visitors have the option of getting a walk
 At the end, the visitor receives a list of stands with the estimated time of visit to each of them. The distance between stands and the time required to get from one stand to another are not taken into account.
 
 ## Recommendation system evaluation
+To evaluate the algorithm's performance, its results were compared with those of an approach that uses the average rating of a stand as the predicted rating.
+
+Each rating was removed one at a time, and then both approaches were used to predict the hidden rating based on the remaining ratings.
+
+The Mean Absolute Error (MAE) metric was used to measure the difference between the predicted and actual ratings.
+
+Based on the data in the database, the average error was approximately 1.1 when visitor similarity was taken into account, compared to approximately 1.7 when the average rating of a stand was used. It can therefore be concluded that the implemented algorithm yields better results on this dataset.
 
 ## Implementation and technologies
 
