@@ -12,6 +12,26 @@ Visitors can also get stand recommendations based on their interests and previou
 
 ## Main features
 
+### Visitors
+- View bazaars
+- Search for stands by city and product category
+- View information about stands
+- Rate stands
+- Add and remove favorite categories
+- Get personalized stand recommendations
+- Generate a personalized walk plan
+
+### Vendors
+- Post stands with location, product category and working hours
+- View available bazaars
+- Apply for participation in bazaars
+
+### Organizers
+- Create a bazaar
+- View vendors' applications
+- Accept and reject applications
+- Close a bazaar
+
 ## Recommendation system
 
 ## Personalized walk planner
