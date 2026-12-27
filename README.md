@@ -63,6 +63,9 @@ Based on the data in the database, the average error was approximately 1.1 when 
 ## Testing
 
 ## Instructions for starting the application
+- XAMPP – start Apache and MySQL (check port, 3306 is set in the app) – run resources/wanderstand.sql if needed
+- Backend – wanderstand project – lein run
+- Application URL – http://localhost:3000
 
 Copyright © 2026 FIXME
 
