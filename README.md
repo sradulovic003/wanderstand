@@ -44,6 +44,11 @@ Also, with each recommendation, the reason why the stand was recommended is give
 Ready-made libraries for recommendation systems were not used to implement the algorithm.
 
 ## Personalized walk planner
+In addition to stand recommendations, visitors have the option of getting a walk plan. Based on the entered time interval in which the visitor wants to visit the stands, previously received recommendations and the working hours of the stands, the system generates a walk plan.
+
+30 minutes are allotted for a visit to one stand, and stands that are open during the entire duration of the visit and which are not yet included in the plan are observed for each time slot. If there are several such stands, the one that closes the earliest is chosen.
+
+At the end, the visitor receives a list of stands with the estimated time of visit to each of them. The distance between stands and the time required to get from one stand to another are not taken into account.
 
 ## Recommendation system evaluation
 
