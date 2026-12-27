@@ -2,6 +2,14 @@
 
 ## About the project
 
+I got the idea for this project when I was looking for a birthday present for my friend. I remembered a stand with handmade jewelry that I saw before in the city, but I couldn't find its current location and working hours. Then I thought how useful it would be to have an application with all the information about these stands in one place.
+
+Wanderstand is an application developed in the Clojure programming language. The main idea of ​​the project is to make it easier for visitors to find smaller stands that often change location and are generally not available on platforms like Google Maps. Information about the location, working hours and the offer of the stands is most often published by the vendors on their social networks, which is why visitors have to search through different profiles in order to find the necessary information.
+
+On the other hand, vendors are enabled to publicize their stands, increase their visibility and attract a larger number of visitors, but also to more easily find bazaars in which they could participate. The app makes it easier for bazaar organizers to find interested vendors and manage their applications.
+
+Visitors can also get stand recommendations based on their interests and previous ratings. If they want to visit more stands, the application can create a walk plan for them depending on how much time they have available.
+
 ## Main features
 
 ## Recommendation system
