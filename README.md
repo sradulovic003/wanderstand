@@ -33,6 +33,15 @@ Visitors can also get stand recommendations based on their interests and previou
 - Close a bazaar
 
 ## Recommendation system
+Recommending stands to visitors is done in the following way. For the visitor to whom we want to recommend stands, other visitors with similar tastes are sought. Their similarity is determined based on the average absolute difference between the ratings they gave to the same stands.
+
+Then, stands that have been rated by other visitors, and which have not yet been rated by the selected visitor, are observed. For each of those stands, a predicted rating is calculated as a weighted average of the ratings of other visitors, with the degree of their similarity to the selected visitor being used as a weight. In the end, a maximum of five stands in his city with the highest predicted ratings are recommended, provided that their predicted ratings are at least 3.5.
+
+If it is not possible to get recommendations this way, the system recommends the best-rated stands from the visitor's favorite categories. If the visitor has no favorite categories or there are no stands in his favorite categories that meet the recommendation requirements, the best-rated stands in his city are recommended, regardless of category. 
+
+Also, with each recommendation, the reason why the stand was recommended is given.
+
+Ready-made libraries for recommendation systems were not used to implement the algorithm.
 
 ## Personalized walk planner
 
