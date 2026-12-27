@@ -1,12 +1,20 @@
-# wanderstand
+# Wanderstand
 
-A Clojure library designed to ... well, that part is up to you.
+## About the project
 
-## Usage
+## Main features
 
-FIXME
+## Recommendation system
 
-## License
+## Personalized walk planner
+
+## Recommendation system evaluation
+
+## Implementation and technologies
+
+## Testing
+
+## Instructions for starting the application
 
 Copyright © 2026 FIXME
 
