@@ -75,6 +75,15 @@ Libraries used:
 - lein-midje 3.2.2: running tests with lein midje
 
 ## Testing
+The application contains 123 tests written using the Midje library, which are run with the lein midje command.
+
+There are three groups of tests:
+
+logic tests: check the functions of the application without a database
+database tests: check if the application successfully communicates with the MySQL database
+API tests: check route responses and replace the database with mock objects using provided
+
+The database tests change the data so it is necessary to re-import the SQL script before running the application.
 
 ## Instructions for starting the application
 - XAMPP – start Apache and MySQL (check port, 3306 is set in the app) – run resources/wanderstand.sql if needed
