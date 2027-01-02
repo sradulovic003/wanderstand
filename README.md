@@ -59,6 +59,20 @@ The Mean Absolute Error (MAE) metric was used to measure the difference between 
 Based on the data in the database, the average error was approximately 1.1 when visitor similarity was taken into account, compared to approximately 1.7 when the average rating of a stand was used. It can therefore be concluded that the implemented algorithm yields better results on this dataset.
 
 ## Implementation and technologies
+Wanderstand is an application written in the Clojure programming language. Data is stored in a MySQL database, which runs through XAMPP. The application is built as a REST API and has no frontend, so all features were tested using Postman.
+
+In the application, the logic is separated from both the database and the API. User permissions are checked in the API, before any action is performed.
+
+Libraries used:
+
+- clojure 1.12.6: the core Clojure library
+- next.jdbc 1.4.72: working with the database
+- mysql-connector-j 26.10.0: driver for connecting to the MySQL database
+- ring-jetty-adapter 1.15.6: running the application on a web server
+- reitit 0.11.0: routing of requests
+- muuntaja 0.6.12: reading and writing JSON
+- midje 1.10.10: writing tests
+- lein-midje 3.2.2: running tests with lein midje
 
 ## Testing
 
